@@ -11,14 +11,6 @@ typedef struct
     int  max_size, max_rows, max_cols;
 } map;
 
-
-int pars_head(FILE *f, map *m)
-{
-    if (fscanf(f, "%d %c %c %c\n", &m->rows, &m->empty, &m->obstacle, &m->full) != 4)
-        return 0;
-    return (m->rows > 0 && m->empty != m->obstacle && m->empty != m->full && m->obstacle != m->full);
-}
-
 int len(char *s)
 {
     int i = 0;
@@ -26,6 +18,21 @@ int len(char *s)
         i++;
     return i;
 }
+
+int pars_head(FILE *f, map *m)
+{
+    fscanf(f, "%d", &m->rows);
+    if (m->rows <= 0) return 0;
+    char *line = 0; size_t l = 0;
+    if (getline(&line, &l, f) <= 0) {free(line); return 0;}
+    if (len(line) != 4) return 0;
+    m->empty = line[0];
+    m->obstacle = line[1];
+    m->full = line[2];
+    free(line);
+    return (m->empty != m->obstacle && m->empty != m->full && m->obstacle != m->full);
+}
+
 
 void copy(char *d, char *s, int n)
 {
